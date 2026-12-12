@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern of the Sunken Vault — a timed maze</title>
+<meta name="description" content="An original maze game: carry a lantern through a sunken vault, gather the sun shards, dodge the cold wisps, and escape through the gate before your time runs long.">
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #e8f0e4;
+    --dim: #9db8a4;
+    --gold: #f2c14e;
+    --teal: #37d0b0;
+    --panel: #0d1a17;
+    --edge: #2b4a3e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #060d0b; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 50% -80px, #17352a 0%, transparent 60%),
+      radial-gradient(700px 500px at 85% 110%, #122a33 0%, transparent 55%),
+      #060d0b;
+  }
+  .frame {
+    width: min(1280px, 100%);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .65), 0 0 0 4px rgba(55, 208, 176, .05), 0 0 90px rgba(242, 193, 78, .08);
+    background: var(--panel);
+  }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 480; cursor: crosshair; }
+  .bar {
+    width: min(1280px, 100%);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--dim);
+  }
+  .bar b { color: var(--gold); font-weight: 600; }
+  kbd {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--ink);
+    background: #16281f;
+    border: 1px solid var(--edge);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+  .bar .keys { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <canvas id="game" width="1280" height="480" tabindex="0"
+      aria-label="Lantern of the Sunken Vault maze game. Move with arrow keys or W A S D, click a corridor to walk there, gather three sun shards and reach the gate."></canvas>
+  </div>
+  <div class="bar">
+    <span><b>Lantern of the Sunken Vault</b> — gather the sun shards, mind the cold wisps, escape through the gate.</span>
+    <span class="keys">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows move</span>
+      <span><kbd>Shift</kbd> dash</span>
+      <span>click a corridor to walk there</span>
+      <span><kbd>P</kbd> pause</span>
+      <span><kbd>M</kbd> sound</span>
+      <span><kbd>R</kbd> restart depth</span>
+    </span>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
