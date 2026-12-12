@@ -248,11 +248,18 @@ function startRun(fromDepth = 0) {
 
 function startDepth(index) {
   game.depthIndex = index;
+  game.depthStartScore = game.score;
   game.depth = buildDepth(index);
   game.time = 0;
   game.started = false;
   game.mode = 'playing';
   say(`${DEPTHS[index].name} — find ${DEPTHS[index].shards} sun shards, then the gate.`);
+}
+
+/** Restarting a depth hands back the points it gave you: no shard farming. */
+function restartDepth() {
+  game.score = game.depthStartScore ?? game.score;
+  startDepth(game.depthIndex);
 }
 
 function say(text, seconds = 4.5) {
@@ -279,7 +286,7 @@ function update(dt) {
   const depth = game.depth;
   if (!depth) return;
   updateParticles(depth, dt);
-  if (game.mode !== 'playing') return;
+  if (game.mode !== 'playing' || game.showHelp) return; // help holds the vault still
 
   const p = depth.player;
   const dashing = (keys.has('shift')) && p.stamina > 0.02;
@@ -1195,20 +1202,20 @@ function drawPanel(depth) {
   // Dash stamina.
   ctx.fillStyle = COL.faint;
   ctx.font = '700 11px Georgia, serif';
-  ctx.fillText('DASH', x, 218);
+  ctx.fillText('DASH', x, 212);
   ctx.fillStyle = '#1b332a';
-  roundRect(x + 52, 208, innerW - 52, 9, 5);
+  roundRect(x + 52, 202, innerW - 52, 9, 5);
   ctx.fill();
   ctx.fillStyle = COL.teal;
   if (depth.player.stamina > 0.01) {
-    roundRect(x + 52, 208, (innerW - 52) * depth.player.stamina, 9, 5);
+    roundRect(x + 52, 202, (innerW - 52) * depth.player.stamina, 9, 5);
     ctx.fill();
   }
 
-  drawMinimap(depth, x, 238, innerW);
+  drawMinimap(depth, x, 240, innerW);
 
   // Legend and controls, quiet at the foot of the chart.
-  const ly = 238 + minimapHeight(depth, innerW) + 20;
+  const ly = 240 + minimapHeight(depth, innerW) + 20;
   ctx.font = '12.5px Georgia, serif';
   ctx.fillStyle = COL.dim;
   const legend = [
@@ -1429,7 +1436,7 @@ function drawPaused() {
   ctx.fillText(`${formatTime(game.time)} · ${game.depth.steps} steps · ${exploredPct(game.depth)}% charted`, cx, y + 94);
   ctx.restore();
   drawButton(cx - 120, y + 118, 240, 42, 'Keep walking', () => togglePause(), true);
-  drawButton(cx - 120, y + 170, 240, 42, 'Restart this depth', () => startDepth(game.depthIndex));
+  drawButton(cx - 120, y + 170, 240, 42, 'Restart this depth', () => restartDepth());
 }
 
 function statRows(rows, cx, startY) {
@@ -1576,7 +1583,7 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'KeyM') toggleMute();
   else if (event.code === 'KeyP' || event.code === 'Escape') togglePause();
   else if (event.code === 'KeyH') game.showHelp = !game.showHelp;
-  else if (event.code === 'KeyR' && (game.mode === 'playing' || game.mode === 'paused')) startDepth(game.depthIndex);
+  else if (event.code === 'KeyR' && (game.mode === 'playing' || game.mode === 'paused')) restartDepth();
   else if (event.code === 'Enter' || event.code === 'Space') {
     event.preventDefault();
     confirm();
